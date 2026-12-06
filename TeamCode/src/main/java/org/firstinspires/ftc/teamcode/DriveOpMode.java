@@ -16,6 +16,17 @@ public class DriveOpMode extends OpMode {
     }
 
     @Override
+    public void init_loop() {
+        // Lets gamepad2 pick the alliance (X = red, Y = blue) before START
+        drivetrain.turretInitLoop(gamepad2);
+
+        telemetry.addLine("Initialized");
+        telemetry.addLine("Camera feed: ⋮ menu (top right) → Camera Stream. Tap image to refresh.");
+        drivetrain.addTurretTelemetry(telemetry);
+        telemetry.update();
+    }
+
+    @Override
     public void loop() {
         // Stick Y is negative when pushed forward, so flip it
         double forward = -gamepad1.left_stick_y;
@@ -29,7 +40,7 @@ public class DriveOpMode extends OpMode {
 
         drivetrain.drive(forward, strafe, rotate);
 
-        // Outtake: gamepad2 left stick down = spin up, hold B = reverse (B wins)
+        // Outtake: gamepad2 left stick down = spin up, left stick up or left bumper = reverse
         drivetrain.updateOuttake(gamepad2);
 
         // Intake: right trigger = forward, left trigger = backward
@@ -41,11 +52,15 @@ public class DriveOpMode extends OpMode {
         // Pusher: hold gamepad2 A to swing to 180°, release to return to 0°
         drivetrain.updatePusher(gamepad2);
 
+        // Turret: gamepad2 X = red, Y = blue, hold right bumper = scan + lock, B = re-center
+        drivetrain.updateTurret(gamepad2);
+
+        drivetrain.addTurretTelemetry(telemetry);
         telemetry.addData("Forward", forward);
         telemetry.addData("Strafe", strafe);
         telemetry.addData("Rotate", rotate);
         telemetry.addData("Outtake Stick Y", gamepad2.left_stick_y);
-        telemetry.addData("Outtake Reverse (B)", gamepad2.b);
+        telemetry.addData("Outtake Reverse (LB)", gamepad2.left_bumper);
         telemetry.addData("Outtake Velocity", "%.0f", drivetrain.getOuttakeVelocity());
         telemetry.addData("Outtake At Speed", drivetrain.outtakeAtSpeed());
         telemetry.addData("Intake Fwd (RT)", gamepad2.right_trigger);
@@ -54,5 +69,10 @@ public class DriveOpMode extends OpMode {
         telemetry.addData("Pusher A", gamepad2.a);
         telemetry.addData("Pusher Pos", drivetrain.getPusherPosition());
         telemetry.update();
+    }
+
+    @Override
+    public void stop() {
+        drivetrain.stopTurret();   // shut the camera down cleanly
     }
 }

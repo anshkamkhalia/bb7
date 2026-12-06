@@ -4,7 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.unused.AprilTagWebcam;
-import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 @Autonomous
 public class WebcamTest extends OpMode {
@@ -20,9 +20,9 @@ public class WebcamTest extends OpMode {
     public void loop() {
         // Update the vision portal
         aprilTagWebcam.update();
-        
-        AprilTagDetection id20 = aprilTagWebcam.getTagBySpecificId(20);
-        
+
+        AprilTagSingleDetection id20 = aprilTagWebcam.getTagBySpecificId(20);
+
         if (id20 != null) {
             telemetry.addData("Target Found", "ID %d", id20.id);
             telemetry.addData("Translation", "X: %.2f, Y: %.2f", id20.ftcPose.x, id20.ftcPose.y);

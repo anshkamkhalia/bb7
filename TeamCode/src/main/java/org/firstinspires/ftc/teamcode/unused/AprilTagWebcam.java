@@ -9,10 +9,12 @@ import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.vision.VisionPortal;
+import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
-import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 import org.firstinspires.ftc.vision.apriltag.AprilTagLibrary;
 import org.firstinspires.ftc.vision.apriltag.AprilTagMetadata;
+import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
+import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -68,10 +70,14 @@ public class AprilTagWebcam {
         return detectedTags;
     }
 
-    public AprilTagDetection getTagBySpecificId(int id) {
+    // In SDK 12.0+, only single-tag detections have an id, so this returns that type.
+    public AprilTagSingleDetection getTagBySpecificId(int id) {
         for (AprilTagDetection detection : detectedTags) {
-            if (detection.id == id) {
-                return detection;
+            if (detection instanceof AprilTagSingleDetection) {
+                AprilTagSingleDetection single = (AprilTagSingleDetection) detection;
+                if (single.id == id) {
+                    return single;
+                }
             }
         }
         return null;
@@ -80,14 +86,27 @@ public class AprilTagWebcam {
     public void displayDetectionTelemetry(AprilTagDetection detection) {
         if (detection == null) return;
 
-        if (detection.metadata != null) {
-            telemetry.addLine(String.format("\n==== (ID %d) %s", detection.id, detection.metadata.name));
-            telemetry.addLine(String.format("XYZ %.1f %.1f %.1f (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
-            telemetry.addLine(String.format("PRY %.1f %.1f %.1f (deg)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
-            telemetry.addLine(String.format("RBE %.1f %.1f %.1f (inch, deg, deg)", detection.ftcPose.range, detection.ftcPose.bearing, detection.ftcPose.elevation));
-        } else {
-            telemetry.addLine(String.format("\n==== (ID %d) Unknown", detection.id));
-            telemetry.addLine(String.format("Center %6.0f %6.0f (pixels)", detection.center.x, detection.center.y));
+        if (detection instanceof AprilTagSingleDetection) {
+            AprilTagSingleDetection single = (AprilTagSingleDetection) detection;
+
+            if (single.metadata != null) {
+                telemetry.addLine(String.format("\n==== (ID %d) %s", single.id, single.metadata.name));
+                telemetry.addLine(String.format("XYZ %.1f %.1f %.1f (inch)", single.ftcPose.x, single.ftcPose.y, single.ftcPose.z));
+                telemetry.addLine(String.format("PRY %.1f %.1f %.1f (deg)", single.ftcPose.pitch, single.ftcPose.roll, single.ftcPose.yaw));
+                telemetry.addLine(String.format("RBE %.1f %.1f %.1f (inch, deg, deg)", single.ftcPose.range, single.ftcPose.bearing, single.ftcPose.elevation));
+            } else {
+                telemetry.addLine(String.format("\n==== (ID %d) Unknown", single.id));
+                telemetry.addLine(String.format("Center %6.0f %6.0f (pixels)", single.center.x, single.center.y));
+            }
+
+        } else if (detection instanceof AprilTagClusterDetection) {
+            AprilTagClusterDetection cluster = (AprilTagClusterDetection) detection;
+
+            // Cluster detections always have metadata.
+            telemetry.addLine(String.format("\n==== (Cluster) %s", cluster.metadata.name));
+            telemetry.addLine(String.format("XYZ %.1f %.1f %.1f (inch)", cluster.ftcPose.x, cluster.ftcPose.y, cluster.ftcPose.z));
+            telemetry.addLine(String.format("PRY %.1f %.1f %.1f (deg)", cluster.ftcPose.pitch, cluster.ftcPose.roll, cluster.ftcPose.yaw));
+            telemetry.addLine(String.format("RBE %.1f %.1f %.1f (inch, deg, deg)", cluster.ftcPose.range, cluster.ftcPose.bearing, cluster.ftcPose.elevation));
         }
     }
 
