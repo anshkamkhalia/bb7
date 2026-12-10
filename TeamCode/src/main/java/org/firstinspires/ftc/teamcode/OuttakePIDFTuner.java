@@ -60,7 +60,7 @@ public class OuttakePIDFTuner extends OpMode {
     @Override
     public void init() {
         outtake = hardwareMap.get(DcMotorEx.class, "outtake");
-        outtake.setDirection(DcMotorSimple.Direction.FORWARD); // match your Teleop class
+        outtake.setDirection(DcMotorSimple.Direction.FORWARD); // keep Teleop the same
         outtake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         outtake.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         outtake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
